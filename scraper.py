@@ -42,7 +42,8 @@ class GoodreadsScraper:
             raise ValueError(
                 "Goodreads widget response did not contain widget HTML"
             )
-        widget_html = json.loads(f'"{match.group(1)}"')
+        widget_code = match.group(1).replace(r"\'", "'")
+        widget_html = json.loads(f'"{widget_code}"')
         soup = BeautifulSoup(widget_html, "html.parser")
 
         books: list[Book] = []

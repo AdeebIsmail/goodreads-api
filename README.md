@@ -20,21 +20,22 @@ uv sync
 Create a `.env` file in the project root with the Goodreads widget URLs:
 
 ```dotenv
-SHELF=https://www.goodreads.com/review/custom_widget/USER_ID.USER_NAME%27s%20bookshelf:%20{shelf}?cover_position=left&cover_size=small&num_books=100&order=a&shelf={shelf}&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=1&show_title=1&sort=date_added&widget_bg_color=FFFFFF&widget_border_width=1&widget_id=WIDGET_ID&widget_text_color=000000&widget_title_size=medium&widget_width=medium
+SHELF_FAVORITES=https://www.goodreads.com/review/custom_widget/USER_ID.USER_NAME%27s%20bookshelf:%20favorites?cover_position=left&cover_size=small&num_books=100&order=a&shelf=favorites&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=1&show_title=1&sort=date_added&widget_bg_color=FFFFFF&widget_border_width=1&widget_id=FAVORITES_WIDGET_ID&widget_text_color=000000&widget_title_size=medium&widget_width=medium
+SHELF_CURRENTLY_READING=https://www.goodreads.com/review/custom_widget/USER_ID.USER_NAME%27s%20bookshelf:%20currently-reading?cover_position=left&cover_size=small&num_books=100&order=a&shelf=currently-reading&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=1&show_title=1&sort=date_added&widget_bg_color=FFFFFF&widget_border_width=1&widget_id=CURRENTLY_READING_WIDGET_ID&widget_text_color=000000&widget_title_size=medium&widget_width=medium
 QUOTES=https://www.goodreads.com/quotes/widget/USER_ID-USER_NAME?v=2
 UPDATES=https://www.goodreads.com/widgets/user_update_widget?height=400&num_updates=100&user=USER_ID&width=250
 ```
 
-Replace `USER_ID`, `USER_NAME`, and `WIDGET_ID` with values from the same
-Goodreads widget URL. The `widget_id` identifies that widget; using a different
-widget ID can return a different shelf even when the `shelf` query parameter
-looks correct. In `SHELF`, keep `{shelf}` in both the bookshelf name and the
-`shelf` query parameter. `num_books=100` requests up to 100 books; Goodreads
-returns fewer when the selected shelf contains fewer books.
+Replace `USER_ID`, `USER_NAME`, and each `*_WIDGET_ID` with values from the
+corresponding Goodreads widget's script URL. Store one complete URL in
+`SHELF_<NAME>` for each shelf; the suffix is the shelf name uppercased, with
+hyphens replaced by underscores (for example, `currently-reading` uses
+`SHELF_CURRENTLY_READING`). `num_books=100` requests up to 100 books; Goodreads
+returns fewer when that shelf contains fewer books.
 
 The API reads `.env` when it starts. Restart it after changing the file.
 Already-exported environment variables take precedence over `.env`, so unset
-or update an exported `SHELF` value if it points to an old widget URL.
+or update exported `SHELF_<NAME>` values if they are stale.
 
 ## Run locally
 

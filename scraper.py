@@ -1,12 +1,12 @@
 import json
 import os
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urljoin
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup, Tag
 
-from schemas import Book, Quote
+from schemas import Book, Quote, TimelineEntry
 
 
 class GoodreadsScraper:
@@ -109,15 +109,6 @@ class GoodreadsScraper:
 
         return books
 
-    def _string_attribute(self, tag: Tag | None, name: str) -> str | None:
-        if tag is None:
-            return None
-        value = tag.get(name)
-        return value if isinstance(value, str) else None
-
-    def _find_class_prefix(self, container: Tag, prefix: str) -> Tag | None:
-        return container.find(class_=re.compile(rf"^{re.escape(prefix)}"))
-
     def getQuote(self) -> Quote:
         """Fetch the quote text from the Goodreads quotes widget."""
         quote_url = os.getenv("QUOTES")
@@ -150,3 +141,116 @@ class GoodreadsScraper:
             return Quote(url=url, title=title, author=author, quote=quote)
 
         return Quote(url=None, title=None, author=None, quote=None)
+
+    def getTimeline(self) -> list[TimelineEntry]:
+        """Fetch and parse the Goodreads user activity widget."""
+        timeline_url = os.getenv("UPDATES")
+        if timeline_url is None:
+            raise ValueError("UPDATES is not set in the environment")
+
+        request = Request(timeline_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urlopen(request, timeout=20) as response:
+            html = response.read().decode("utf-8")
+
+        soup = BeautifulSoup(html, "html.parser")
+        entries: list[TimelineEntry] = []
+        updates = soup.select(
+            "#gr_reviews_widget .gr_review_container .update")
+        for update in updates:
+            date_element = update.find("p")
+            action_element = update.select_one(".updateAction")
+            book_link = update.select_one("a.bookTitle")
+            book_author_link = update.select_one("a.authorName")
+            quote_text_element = update.select_one(".quoteText")
+            quote_link = update.select_one('a[href^="/quotes/"]')
+            quote_author_link = update.select_one('a[href*="/author/quotes/"]')
+            cover_image = update.select_one(".updateImage img")
+            rating_element = update.select_one(".staticStars[title]")
+
+            quote_text = (
+                quote_text_element.get_text(" ", strip=True)
+                .removeprefix('"')
+                .removesuffix('"')
+                if quote_text_element
+                else None
+            )
+            raw_action = (
+                action_element.get_text(" ", strip=True)
+                if action_element
+                else ""
+            )
+            if quote_text is not None:
+                action = "added a quote"
+            else:
+                action = next(
+                    (
+                        phrase
+                        for phrase in (
+                            "rated a book",
+                            "wants to read",
+                            "is currently reading",
+                        )
+                        if phrase in raw_action
+                    ),
+                    raw_action or None,
+                )
+
+            author_link = book_author_link or quote_author_link
+            entries.append(
+                TimelineEntry(
+                    date=(
+                        date_element.get_text(" ", strip=True)
+                        if date_element
+                        else None
+                    ),
+                    action=action,
+                    book_title=(
+                        book_link.get_text(" ", strip=True)
+                        if book_link
+                        else None
+                    ),
+                    book_url=(
+                        urljoin(
+                            "https://www.goodreads.com",
+                            self._string_attribute(book_link, "href") or "",
+                        )
+                        if book_link
+                        else None
+                    ),
+                    author=(
+                        author_link.get_text(" ", strip=True)
+                        if author_link
+                        else None
+                    ),
+                    author_url=(
+                        urljoin(
+                            "https://www.goodreads.com",
+                            self._string_attribute(author_link, "href") or "",
+                        )
+                        if author_link
+                        else None
+                    ),
+                    cover_url=self._string_attribute(cover_image, "src"),
+                    rating=self._string_attribute(rating_element, "title"),
+                    quote=quote_text,
+                    quote_url=(
+                        urljoin(
+                            "https://www.goodreads.com",
+                            self._string_attribute(quote_link, "href") or "",
+                        )
+                        if quote_link
+                        else None
+                    ),
+                )
+            )
+
+        return entries
+
+    def _string_attribute(self, tag: Tag | None, name: str) -> str | None:
+        if tag is None:
+            return None
+        value = tag.get(name)
+        return value if isinstance(value, str) else None
+
+    def _find_class_prefix(self, container: Tag, prefix: str) -> Tag | None:
+        return container.find(class_=re.compile(rf"^{re.escape(prefix)}"))

@@ -24,3 +24,9 @@ def get_bookshelf(shelf_name: str) -> dict[str, object]:
 def get_quote() -> dict[str, object]:
     quote = scraper.getQuote()
     return {"quote": quote}
+
+
+@app.get("/timeline")
+def get_timeline() -> dict[str, object]:
+    timeline = scraper.getTimeline()
+    return {"count": len(timeline), "timeline": timeline}

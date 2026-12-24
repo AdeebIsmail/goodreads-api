@@ -1,10 +1,11 @@
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
-from scraper import scrape
+from scraper import GoodreadsScraper
 
 load_dotenv()
 
+scraper = GoodreadsScraper()
 app = FastAPI()
 
 
@@ -15,5 +16,11 @@ def root() -> dict[str, str]:
 
 @app.get("/shelf/{shelf_name}")
 def get_bookshelf(shelf_name: str) -> dict[str, object]:
-    books = scrape(shelf_name)
+    books = scraper.getShelf(shelf_name)
     return {"count": len(books), "books": books}
+
+
+@app.get("/quote")
+def get_quote() -> dict[str, object]:
+    quote = scraper.getQuote()
+    return {"quote": quote}

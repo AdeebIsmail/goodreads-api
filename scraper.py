@@ -1,7 +1,7 @@
 import json
 import os
 import re
-from urllib.parse import quote, urljoin
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup, Tag
@@ -10,17 +10,24 @@ from schemas import Book, Quote, TimelineEntry
 
 
 class GoodreadsScraper:
-    def __init__(self, shelf_url_template: str | None = None) -> None:
-        if shelf_url_template is None:
-            shelf_url_template = os.getenv("SHELF")
-        if shelf_url_template is None:
-            raise ValueError("SHELF is not set in the environment")
-
-        self.shelf_url_template = shelf_url_template
+    def __init__(
+        self,
+        shelf_urls: dict[str, str] | None = None,
+    ) -> None:
+        self.shelf_urls = shelf_urls
 
     def getShelf(self, shelf: str) -> list[Book]:
         """Extract books from the Goodreads widget."""
-        shelf_url = self.shelf_url_template.format(shelf=quote(shelf, safe=""))
+        environment_name = f"SHELF_{shelf.upper().replace('-', '_')}"
+        shelf_url = (
+            self.shelf_urls.get(shelf)
+            if self.shelf_urls is not None
+            else os.getenv(environment_name)
+        )
+        if shelf_url is None:
+            raise ValueError(
+                f"{environment_name} is not set in the environment"
+            )
 
         request = Request(shelf_url, headers={"User-Agent": "Mozilla/5.0"})
         with urlopen(request, timeout=20) as response:

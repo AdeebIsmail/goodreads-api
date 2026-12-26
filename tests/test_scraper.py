@@ -20,9 +20,7 @@ class GoodreadsScraperTests(TestCase):
                 "shelf=currently-reading&widget_id=currently-reading-widget"
             ),
         }
-        scraper = GoodreadsScraper(
-            shelf_urls,
-        )
+        scraper = GoodreadsScraper(shelf_urls)
 
         with patch("scraper.urlopen", return_value=response) as mocked_urlopen:
             for shelf, expected_url in shelf_urls.items():

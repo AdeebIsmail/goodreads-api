@@ -25,9 +25,7 @@ class GoodreadsScraper:
             else os.getenv(environment_name)
         )
         if shelf_url is None:
-            raise ValueError(
-                f"{environment_name} is not set in the environment"
-            )
+            raise ValueError(f"{environment_name} is not set in the environment")
 
         request = Request(shelf_url, headers={"User-Agent": "Mozilla/5.0"})
         with urlopen(request, timeout=20) as response:
@@ -80,8 +78,9 @@ class GoodreadsScraper:
             else:
                 author = None
             rating_section = self._find_class_prefix(book, "gr_custom_rating_")
-            rating_element = rating_section.find(
-                "span") if rating_section else None
+            rating_element = (
+                rating_section.find("span") if rating_section else None
+            )
             review_section = self._find_class_prefix(book, "gr_custom_review_")
             tags_section = self._find_class_prefix(book, "gr_custom_tags_")
             raw_tags = ""
@@ -106,9 +105,7 @@ class GoodreadsScraper:
                     rating=self._string_attribute(rating_element, "title"),
                     review=review or None,
                     tags=[
-                        tag.strip()
-                        for tag in raw_tags.split(",")
-                        if tag.strip()
+                        tag.strip() for tag in raw_tags.split(",") if tag.strip()
                     ],
                     book_url=self._string_attribute(title_link, "href"),
                     cover_url=self._string_attribute(cover_image, "src"),
@@ -133,7 +130,8 @@ class GoodreadsScraper:
         )
         if match is None:
             raise ValueError(
-                "Quote text was not found in the Goodreads response")
+                "Quote text was not found in the Goodreads response"
+            )
 
         quote_html = json.loads(f'"{match.group(1)}"')
         soup = BeautifulSoup(quote_html, "html.parser")
@@ -163,7 +161,8 @@ class GoodreadsScraper:
         soup = BeautifulSoup(html, "html.parser")
         entries: list[TimelineEntry] = []
         updates = soup.select(
-            "#gr_reviews_widget .gr_review_container .update")
+            "#gr_reviews_widget .gr_review_container .update"
+        )
         for update in updates:
             date_element = update.find("p")
             action_element = update.select_one(".updateAction")

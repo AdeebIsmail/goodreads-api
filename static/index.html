@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Goodreads Library</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">gr</div>
+          <div>
+            <h1>Goodreads Library</h1>
+            <p class="subtitle">Shelves, quotes &amp; reading activity</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="refresh-btn"
+            class="btn btn-subtle"
+            title="Refresh current view"
+          >
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="btn btn-subtle"
+            aria-label="Toggle color theme"
+          >
+            Dark mode
+          </button>
+          <a class="btn btn-subtle" href="/docs">API Docs</a>
+        </div>
+      </header>
+
+      <section id="quote-banner" class="quote-banner" hidden>
+        <div class="quote-content">
+          <span class="quote-eyebrow">Featured Quote</span>
+          <blockquote id="quote-text" class="quote-text"></blockquote>
+          <div class="quote-footer">
+            <span id="quote-author" class="quote-author"></span>
+            <button type="button" id="quote-refresh" class="link-btn">
+              New quote
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="primary-nav" aria-label="Primary views">
+        <div class="view-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            id="tab-shelves"
+            class="tab-btn active"
+            aria-selected="true"
+            aria-controls="panel-shelves"
+          >
+            Shelves
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-timeline"
+            class="tab-btn"
+            aria-selected="false"
+            aria-controls="panel-timeline"
+          >
+            Timeline
+          </button>
+        </div>
+      </nav>
+
+      <main>
+        <section
+          id="panel-shelves"
+          class="view-panel"
+          role="tabpanel"
+          aria-labelledby="tab-shelves"
+        >
+          <div class="shelf-bar">
+            <div id="shelf-pills" class="pill-group" role="group" aria-label="Shelves"></div>
+            <form id="custom-shelf-form" class="custom-shelf-form">
+              <label for="custom-shelf-input" class="sr-only">Load shelf by name</label>
+              <input
+                id="custom-shelf-input"
+                type="text"
+                placeholder="Shelf name (e.g. to-read)"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary">Load</button>
+            </form>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <label for="book-search" class="sr-only">Filter books</label>
+              <input
+                id="book-search"
+                type="search"
+                placeholder="Filter by title, author, or tag…"
+              />
+            </div>
+            <div class="toolbar-meta">
+              <label for="book-sort" class="sr-only">Sort books</label>
+              <select id="book-sort">
+                <option value="default">Default order</option>
+                <option value="title">Title (A–Z)</option>
+                <option value="author">Author (A–Z)</option>
+                <option value="rating">Highest rated</option>
+              </select>
+              <span id="shelf-count" class="count-badge" hidden></span>
+            </div>
+          </div>
+
+          <div id="tag-filters" class="tag-filters" hidden></div>
+
+          <div id="shelves-status" class="status-box" hidden></div>
+          <div id="books-grid" class="books-grid"></div>
+        </section>
+
+        <section
+          id="panel-timeline"
+          class="view-panel"
+          role="tabpanel"
+          aria-labelledby="tab-timeline"
+          hidden
+        >
+          <div class="toolbar">
+            <div id="timeline-filters" class="pill-group" role="group" aria-label="Filter activity"></div>
+            <span id="timeline-count" class="count-badge" hidden></span>
+          </div>
+
+          <div id="timeline-status" class="status-box" hidden></div>
+          <ol id="timeline-list" class="timeline-list"></ol>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

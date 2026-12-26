@@ -5,8 +5,10 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from upstash_redis import Redis
+from fastapi.staticfiles import StaticFiles
 
 from scraper import GoodreadsScraper
+from ui import STATIC_DIR, router as ui_router
 
 load_dotenv()
 
@@ -16,46 +18,8 @@ CACHE_TTL_SECONDS = 3600
 
 scraper = GoodreadsScraper()
 app = FastAPI()
-
-current_key = "goodreads:shelf:currently-reading"
-favorite_key = "goodreads:shelf:favorites"
-quote_key = "goodreads:quote"
-timeline_key = "goodreads:timeline"
-
-shelf_key_lookup = {
-    "currently-reading": current_key,
-    "favorites": favorite_key,
-}
-
-_redis_url = os.getenv("KV_REST_API_URL")
-_redis_token = os.getenv("KV_REST_API_TOKEN")
-redis: Redis | None = (
-    Redis(url=_redis_url, token=_redis_token)
-    if _redis_url and _redis_token
-    else None
-)
-
-
-def _get_cached(key: str) -> dict[str, object] | None:
-    if redis is None:
-        return None
-    try:
-        cached = redis.get(key)
-    except Exception:
-        logger.warning("Redis read failed for key %s", key, exc_info=True)
-        return None
-    if cached is None:
-        return None
-    return json.loads(cached)
-
-
-def _set_cached(key: str, payload: dict[str, object]) -> None:
-    if redis is None:
-        return
-    try:
-        redis.set(key, json.dumps(payload), ex=CACHE_TTL_SECONDS)
-    except Exception:
-        logger.warning("Redis write failed for key %s", key, exc_info=True)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.include_router(ui_router)
 
 
 @app.get("/")

@@ -76,7 +76,21 @@ uv run fastapi dev main.py
 ```
 
 The API is available at <http://127.0.0.1:8000>. Interactive API documentation
-is at <http://127.0.0.1:8000/docs>.
+is at <http://127.0.0.1:8000/docs>, and the web UI is at
+<http://127.0.0.1:8000/ui>.
+
+## Web UI
+
+Open <http://127.0.0.1:8000/ui> while the server is running to browse your
+configured Goodreads shelves, featured quote, and activity timeline.
+
+- Shelves configured via `SHELF_*` environment variables appear automatically
+  (and you can load any other configured shelf name from the input bar).
+- Filter books by title, author, or tag, sort shelves, expand reviews, and
+  filter timeline activity by update type.
+- Includes light and dark theme support with no external assets or build step.
+- `GET /api/config` exposes only configured shelf names and feature flags
+  (`has_quotes`, `has_timeline`), never widget URLs.
 
 ## Endpoints
 

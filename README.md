@@ -1,13 +1,16 @@
 # Goodreads API
 
 A small FastAPI service that fetches Goodreads shelf, quote, and user activity
-widget data and returns it as JSON. Data is fetched from Goodreads when an
-endpoint is requested; the service does not store or cache results.
+widget data and returns it as JSON. Responses are optionally cached in Upstash
+Redis for 1 hour (`3600` seconds) and fall back to fetching directly from
+Goodreads if Redis is not configured or unavailable.
 
 ## Requirements
 
 - Python 3.12 or later
 - [uv](https://docs.astral.sh/uv/)
+- *(Optional)* An [Upstash Redis](https://upstash.com/) database (e.g., via the
+  Vercel Marketplace) for caching
 
 ## Setup
 
@@ -24,6 +27,10 @@ SHELF_FAVORITES=https://www.goodreads.com/review/custom_widget/USER_ID.USER_NAME
 SHELF_CURRENTLY_READING=https://www.goodreads.com/review/custom_widget/USER_ID.USER_NAME%27s%20bookshelf:%20currently-reading?cover_position=left&cover_size=small&num_books=100&order=a&shelf=currently-reading&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=1&show_title=1&sort=date_added&widget_bg_color=FFFFFF&widget_border_width=1&widget_id=CURRENTLY_READING_WIDGET_ID&widget_text_color=000000&widget_title_size=medium&widget_width=medium
 QUOTES=https://www.goodreads.com/quotes/widget/USER_ID-USER_NAME?v=2
 UPDATES=https://www.goodreads.com/widgets/user_update_widget?height=400&num_updates=100&user=USER_ID&width=250
+
+# Optional: Upstash Redis cache
+KV_REST_API_URL=https://YOUR_DB.upstash.io
+KV_REST_API_TOKEN=YOUR_UPSTASH_REST_TOKEN
 ```
 
 Replace `USER_ID`, `USER_NAME`, and each `*_WIDGET_ID` with values from the
@@ -33,9 +40,34 @@ hyphens replaced by underscores (for example, `currently-reading` uses
 `SHELF_CURRENTLY_READING`). `num_books=100` requests up to 100 books; Goodreads
 returns fewer when that shelf contains fewer books.
 
+`KV_REST_API_URL` and `KV_REST_API_TOKEN` are optional. When both are set,
+endpoint responses are cached in Upstash Redis. If either is omitted, caching
+is disabled and every request fetches live from Goodreads.
+
 The API reads `.env` when it starts. Restart it after changing the file.
 Already-exported environment variables take precedence over `.env`, so unset
 or update exported `SHELF_<NAME>` values if they are stale.
+
+When deploying to Vercel, add `SHELF_*`, `QUOTES`, `UPDATES`,
+`KV_REST_API_URL`, and `KV_REST_API_TOKEN` in **Project → Settings →
+Environment Variables** for both **Production** and **Preview** (as needed),
+then redeploy.
+
+## Caching
+
+When Upstash Redis is configured, the API uses cache-aside caching with a
+1-hour TTL (`CACHE_TTL_SECONDS = 3600`) and stores the full JSON response
+payload under these keys:
+
+| Endpoint | Redis key |
+| :--- | :--- |
+| `GET /shelf/currently-reading` | `goodreads:shelf:currently-reading` |
+| `GET /shelf/favorites` | `goodreads:shelf:favorites` |
+| `GET /quote` | `goodreads:quote` |
+| `GET /timeline` | `goodreads:timeline` |
+
+If reading from or writing to Redis fails, the error is logged as a warning and
+the API falls back to fetching from Goodreads instead of returning an error.
 
 ## Run locally
 
@@ -59,7 +91,9 @@ Health-style greeting:
 ### `GET /shelf/{shelf_name}`
 
 Returns books from the requested Goodreads shelf, including title, author,
-rating, review, tags, and available Goodreads links and cover URL.
+rating, review, tags, and available Goodreads links and cover URL. Currently
+supported shelf names are defined in `shelf_key_lookup` in `main.py`
+(`currently-reading` and `favorites`); other values return `404`.
 
 ```bash
 curl http://127.0.0.1:8000/shelf/favorites

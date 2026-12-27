@@ -9,7 +9,7 @@ Goodreads if Redis is not configured or unavailable.
 
 - Python 3.12 or later
 - [uv](https://docs.astral.sh/uv/)
-- *(Optional)* An [Upstash Redis](https://upstash.com/) database (e.g., via the
+- _(Optional)_ An [Upstash Redis](https://upstash.com/) database (e.g., via the
   Vercel Marketplace) for caching
 
 ## Setup
@@ -59,12 +59,12 @@ When Upstash Redis is configured, the API uses cache-aside caching with a
 1-hour TTL (`CACHE_TTL_SECONDS = 3600`) and stores the full JSON response
 payload under these keys:
 
-| Endpoint | Redis key |
-| :--- | :--- |
+| Endpoint                       | Redis key                           |
+| :----------------------------- | :---------------------------------- |
 | `GET /shelf/currently-reading` | `goodreads:shelf:currently-reading` |
-| `GET /shelf/favorites` | `goodreads:shelf:favorites` |
-| `GET /quote` | `goodreads:quote` |
-| `GET /timeline` | `goodreads:timeline` |
+| `GET /shelf/favorites`         | `goodreads:shelf:favorites`         |
+| `GET /quote`                   | `goodreads:quote`                   |
+| `GET /timeline`                | `goodreads:timeline`                |
 
 If reading from or writing to Redis fails, the error is logged as a warning and
 the API falls back to fetching from Goodreads instead of returning an error.
@@ -99,7 +99,7 @@ configured Goodreads shelves, featured quote, and activity timeline.
 Health-style greeting:
 
 ```json
-{"message": "Hello World"}
+{ "message": "Hello World" }
 ```
 
 ### `GET /shelf/{shelf_name}`

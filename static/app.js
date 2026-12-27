@@ -268,7 +268,8 @@
     for (const shelf of state.config.shelves) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = shelf === state.activeShelf ? "pill-btn active" : "pill-btn";
+      btn.className =
+        shelf === state.activeShelf ? "pill-btn active" : "pill-btn";
       btn.textContent = formatShelfName(shelf);
       btn.addEventListener("click", () => loadShelf(shelf));
       el.shelfPills.appendChild(btn);
@@ -302,7 +303,7 @@
       showStatus(
         el.shelvesStatus,
         `Could not load shelf “${slug}”. Verify SHELF_${slug.toUpperCase().replace(/-/g, "_")} is set and Goodreads is reachable. (${err.message})`,
-        { isError: true, onRetry: () => loadShelf(slug) }
+        { isError: true, onRetry: () => loadShelf(slug) },
       );
     }
   }
@@ -330,7 +331,8 @@
 
     const allBtn = document.createElement("button");
     allBtn.type = "button";
-    allBtn.className = state.selectedTag === null ? "tag-pill active" : "tag-pill";
+    allBtn.className =
+      state.selectedTag === null ? "tag-pill active" : "tag-pill";
     allBtn.textContent = "All tags";
     allBtn.addEventListener("click", () => {
       state.selectedTag = null;
@@ -342,7 +344,8 @@
     for (const [tag, count] of tags) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = state.selectedTag === tag ? "tag-pill active" : "tag-pill";
+      btn.className =
+        state.selectedTag === tag ? "tag-pill active" : "tag-pill";
       btn.textContent = `${tag} (${count})`;
       btn.addEventListener("click", () => {
         state.selectedTag = state.selectedTag === tag ? null : tag;
@@ -373,15 +376,15 @@
 
     if (state.sortBy === "title") {
       list = [...list].sort((a, b) =>
-        (a.title || "").localeCompare(b.title || "")
+        (a.title || "").localeCompare(b.title || ""),
       );
     } else if (state.sortBy === "author") {
       list = [...list].sort((a, b) =>
-        (a.author || "").localeCompare(b.author || "")
+        (a.author || "").localeCompare(b.author || ""),
       );
     } else if (state.sortBy === "rating") {
       list = [...list].sort(
-        (a, b) => ratingToScore(b.rating) - ratingToScore(a.rating)
+        (a, b) => ratingToScore(b.rating) - ratingToScore(a.rating),
       );
     }
     return list;
@@ -420,7 +423,9 @@
 
       const title = document.createElement("h2");
       title.className = "book-title";
-      title.appendChild(createLinkOrText(book.title || "Untitled", book.book_url));
+      title.appendChild(
+        createLinkOrText(book.title || "Untitled", book.book_url),
+      );
       body.appendChild(title);
 
       if (book.author) {
@@ -494,7 +499,7 @@
       el.timelineCount.hidden = true;
       showStatus(
         el.timelineStatus,
-        "UPDATES is not configured in .env yet, so the timeline is disabled."
+        "UPDATES is not configured in .env yet, so the timeline is disabled.",
       );
       return;
     }
@@ -514,7 +519,7 @@
       showStatus(
         el.timelineStatus,
         `Could not load timeline from Goodreads. (${err.message})`,
-        { isError: true, onRetry: () => loadTimeline() }
+        { isError: true, onRetry: () => loadTimeline() },
       );
     }
   }
@@ -523,7 +528,7 @@
     const filtered = state.timeline.filter((entry) =>
       state.timelineFilter === "all"
         ? true
-        : entry.action === state.timelineFilter
+        : entry.action === state.timelineFilter,
     );
 
     el.timelineList.innerHTML = "";
@@ -551,7 +556,7 @@
 
       if (entry.cover_url) {
         item.appendChild(
-          createCover(entry.cover_url, entry.book_title, "timeline-cover")
+          createCover(entry.cover_url, entry.book_title, "timeline-cover"),
         );
       }
 
@@ -652,7 +657,7 @@
       showStatus(
         el.shelvesStatus,
         "Could not load API configuration from /api/config.",
-        { isError: true, onRetry: () => init() }
+        { isError: true, onRetry: () => init() },
       );
       return;
     }
@@ -667,7 +672,7 @@
     } else {
       showStatus(
         el.shelvesStatus,
-        "No SHELF_* variables found in .env yet. Enter a shelf name above once configured."
+        "No SHELF_* variables found in .env yet. Enter a shelf name above once configured.",
       );
     }
   }
